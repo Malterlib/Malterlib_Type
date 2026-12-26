@@ -67,6 +67,12 @@ static_assert(cIsScalar<uint128>);
 #else
 static_assert(!cIsScalar<uint128>);
 #endif
+#ifdef __SIZEOF_INT128__
+static_assert(cIsScalar<__int128>);
+static_assert(cIsScalar<unsigned __int128>);
+static_assert(cIsScalar<__int128 const>);
+static_assert(cIsScalar<unsigned __int128 const>);
+#endif
 #ifdef DMibPCanDo_uint80
 static_assert(cIsScalar<uint80>);
 #else

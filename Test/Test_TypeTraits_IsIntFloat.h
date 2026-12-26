@@ -36,6 +36,14 @@ static_assert(cIsInteger<uint256>);
 static_assert(cIsInteger<uint160>);
 static_assert(cIsInteger<uint192>);
 static_assert(cIsInteger<uint128>);
+#ifdef __SIZEOF_INT128__
+static_assert(cIsInteger<__int128>);
+static_assert(cIsInteger<unsigned __int128>);
+static_assert(cIsSigned<__int128>);
+static_assert(!cIsSigned<unsigned __int128>);
+static_assert(cIsSame<TCUnsigned<__int128>, unsigned __int128>);
+static_assert(cIsSame<TCSigned<unsigned __int128>, __int128>);
+#endif
 static_assert(cIsInteger<uint80>);
 static_assert(cIsInteger<uint96>);
 static_assert(cIsInteger<uint64>);

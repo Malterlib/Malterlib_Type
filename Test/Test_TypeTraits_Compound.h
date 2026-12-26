@@ -142,6 +142,12 @@ static_assert(!cIsCompound<uint128>);
 #else
 static_assert(cIsCompound<uint128>);
 #endif
+#ifdef __SIZEOF_INT128__
+static_assert(!cIsCompound<__int128>);
+static_assert(!cIsCompound<unsigned __int128>);
+static_assert(!cIsCompound<__int128 const>);
+static_assert(!cIsCompound<unsigned __int128 const>);
+#endif
 #ifdef DMibPCanDo_uint80
 static_assert(!cIsCompound<uint80>);
 #else

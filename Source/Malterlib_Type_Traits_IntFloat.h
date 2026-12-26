@@ -10,10 +10,19 @@ namespace NMib::NTraits
 {
 	namespace NPrivate
 	{
+		// Older libstdc++ releases omit __int128 from the integer traits in strict C++ modes.
+		// Check the compiler type directly because int128 can name a TCInt even when __int128 is available.
+		template <typename t_CType0>
+#ifdef __SIZEOF_INT128__
+		constexpr bool gc_bIsNativeInt128 = std::is_same_v<t_CType0, __int128> || std::is_same_v<t_CType0, unsigned __int128>;
+#else
+		constexpr bool gc_bIsNativeInt128 = false;
+#endif
+
 		template <typename t_CType0>
 		struct TCIsInteger
 		{
-			static constexpr bool mc_bValue = std::is_integral_v<t_CType0>;
+			static constexpr bool mc_bValue = std::is_integral_v<t_CType0> || gc_bIsNativeInt128<t_CType0>;
 		};
 	}
 
@@ -37,7 +46,7 @@ namespace NMib::NTraits
 		template <typename t_CType0>
 		struct TCIsFundamental
 		{
-			static constexpr bool mc_bValue = std::is_fundamental_v<t_CType0>;
+			static constexpr bool mc_bValue = std::is_fundamental_v<t_CType0> || gc_bIsNativeInt128<t_CType0>;
 		};
 	}
 
@@ -61,7 +70,7 @@ namespace NMib::NTraits
 		template <typename t_CType0>
 		struct TCIsCompound
 		{
-			static constexpr bool mc_bValue = std::is_compound_v<t_CType0>;
+			static constexpr bool mc_bValue = std::is_compound_v<t_CType0> && !gc_bIsNativeInt128<t_CType0>;
 		};
 	}
 
@@ -69,7 +78,7 @@ namespace NMib::NTraits
 	concept cIsCompound = NPrivate::TCIsCompound<TCRemoveQualifiers<t_CType0>>::mc_bValue;
 
 	template <typename t_CType>
-	concept cIsScalar = std::is_scalar_v<t_CType>;
+	concept cIsScalar = std::is_scalar_v<t_CType> || NPrivate::gc_bIsNativeInt128<TCRemoveQualifiers<t_CType>>;
 
 	// By size
 
@@ -175,6 +184,8 @@ namespace NMib::NTraits
 #endif
 #if defined(DMibPCanDo_int128) && defined(DMibPCanDo_uint128)
 	DMibTraitsImplementSignedPair(int128, uint128);
+#elif defined(__SIZEOF_INT128__)
+	DMibTraitsImplementSignedPair(__int128, unsigned __int128);
 #endif
 #if defined(DMibPCanDo_int160) && defined(DMibPCanDo_uint160)
 	DMibTraitsImplementSignedPair(int160, uint160);
